@@ -19,7 +19,7 @@ const CTASection = () => {
               Ready to Grow Your Business?
             </h2>
             <p className="mx-auto mt-4 max-w-md text-primary-foreground/70">
-              Join 50,000+ businesses already using BizConnect to attract customers and generate leads.
+              Join 50,000+ businesses already using BusinessMatrix to attract customers and generate leads.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button variant="hero" size="lg" className="rounded-xl px-8">
