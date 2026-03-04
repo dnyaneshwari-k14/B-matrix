@@ -13,18 +13,18 @@ const Footer = () => {
       <div className="container">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
-            <a href="/" className="flex items-center gap-2">
+            <a href="/" className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
                 <Building2 className="h-5 w-5 text-primary-foreground" />
               </div>
-              <span className="text-xl font-heading font-bold text-foreground">BizConnect</span>
+              <span className="text-xl font-heading font-bold text-foreground">Business<span className="text-accent">Matrix</span></span>
             </a>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              India's leading business directory connecting millions of customers with trusted local businesses.
+              India's leading business matrix connecting millions of customers with trusted local businesses.
             </p>
             <div className="mt-6 space-y-2 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4" /> support@bizconnect.in
+                <Mail className="h-4 w-4" /> support@businessmatrix.in
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" /> +91 1800-123-4567
@@ -53,7 +53,7 @@ const Footer = () => {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
           <p className="text-xs text-muted-foreground">
-            © 2026 BizConnect. All rights reserved.
+            © 2026 BusinessMatrix. All rights reserved.
           </p>
           <div className="flex gap-4">
             {[Facebook, Twitter, Instagram, Linkedin].map((Icon, i) => (

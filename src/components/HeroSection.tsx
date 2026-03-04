@@ -30,7 +30,7 @@ const HeroSection = () => {
           className="mx-auto max-w-3xl text-center"
         >
           <span className="mb-4 inline-block rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-4 py-1.5 text-xs font-medium tracking-wide text-primary-foreground uppercase">
-            India's #1 Business Directory
+            India's #1 Business Directory — BusinessMatrix
           </span>
           <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-primary-foreground md:text-6xl">
             Discover & Connect{" "}
