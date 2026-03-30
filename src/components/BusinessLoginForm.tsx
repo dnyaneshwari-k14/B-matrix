@@ -58,16 +58,33 @@ const BusinessLoginForm = () => {
     setIsLoading(true);
 
     try {
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await fetch('http://localhost:5555/api/businesses/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
 
-      // Mock authentication - in real app, check credentials against backend
-      console.log("Login attempted with:", formData);
+      const data = await response.json();
+
+      if (!response.ok) {
+        setLoginError(data.message || 'Login failed. Please try again.');
+        return;
+      }
+
+      // Store token in localStorage
+      localStorage.setItem('businessToken', data.token);
+      localStorage.setItem('businessId', data.business.id);
+      localStorage.setItem('businessName', data.business.businessName);
+
+      console.log('Business login successful:', data.business);
 
       // Redirect to business requirements page
       navigate("/business-requirements");
     } catch (error) {
-      setLoginError("Login failed. Please try again.");
+      setLoginError('Login failed. Please check your connection and try again.');
+      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
     }

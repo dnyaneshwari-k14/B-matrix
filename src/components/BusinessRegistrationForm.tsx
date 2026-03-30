@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle, AlertCircle, ArrowRight, ArrowLeft } from "lucide-react";
+
+interface Package {
+  _id: string;
+  name: string;
+  price: string;
+  features: string[];
+}
 
 interface FormData {
   // Step 1: Business Info
@@ -36,6 +43,7 @@ interface FormData {
 const BusinessRegistrationForm = () => {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
+  const [packages, setPackages] = useState<Package[]>([]);
   const [formData, setFormData] = useState<FormData>({
     businessName: "",
     businessEmail: "",
@@ -75,26 +83,47 @@ const BusinessRegistrationForm = () => {
     "Non-Profit",
   ];
 
-  const packages = [
-    {
-      id: "starter",
-      name: "Starter",
-      price: "$29/month",
-      features: ["Up to 10 leads/month", "Basic analytics", "Email support"],
-    },
-    {
-      id: "professional",
-      name: "Professional",
-      price: "$99/month",
-      features: ["Up to 50 leads/month", "Advanced analytics", "Priority support"],
-    },
-    {
-      id: "enterprise",
-      name: "Enterprise",
-      price: "Custom",
-      features: ["Unlimited leads", "Full analytics", "24/7 support", "Custom integrations"],
-    },
-  ];
+  useEffect(() => {
+    const fetchPackages = async () => {
+      try {
+        const response = await fetch('http://localhost:5555/api/packages');
+        const data = await response.json();
+        // Map API response to expected format
+        const mappedPackages = data.map((pkg: any) => ({
+          _id: pkg._id,
+          name: pkg.name,
+          price: pkg.price,
+          features: pkg.features,
+        }));
+        setPackages(mappedPackages);
+      } catch (error) {
+        console.error('Error fetching packages:', error);
+        // Fallback to static data
+        setPackages([
+          {
+            _id: "starter",
+            name: "Starter",
+            price: "Free",
+            features: ["Basic business listing", "Up to 5 photos", "10 leads/month"],
+          },
+          {
+            _id: "professional",
+            name: "Professional",
+            price: "₹1,500",
+            features: ["Featured listing", "Unlimited photos & videos", "100 leads/month"],
+          },
+          {
+            _id: "enterprise",
+            name: "Enterprise",
+            price: "₹12,000",
+            features: ["Premium listing", "Unlimited everything", "Unlimited leads"],
+          },
+        ]);
+      }
+    };
+
+    fetchPackages();
+  }, []);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -151,13 +180,54 @@ const BusinessRegistrationForm = () => {
     setCurrentStep(currentStep - 1);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (validateStep(currentStep)) {
-      console.log("Form submitted:", formData);
-      // Handle form submission here
-      alert("Registration completed successfully!");
-      // Redirect to login page
-      navigate("/business-login");
+      try {
+        // For step 4 confirmation, submit the entire form
+        if (currentStep === 4) {
+            const response = await fetch('http://localhost:5555/api/businesses/register', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              businessName: formData.businessName,
+              email: formData.businessEmail,
+              password: formData.businessEmail.split('@')[0] + '123', // Generate a simple password - should be improved
+              phone: formData.phone,
+              category: formData.industry,
+              contactPerson: formData.ownerName,
+              address: {
+                street: formData.address,
+                city: formData.city,
+                state: formData.state,
+                zipCode: formData.zipCode,
+              },
+              website: formData.website,
+              description: formData.description,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            alert(data.message || 'Registration failed. Please try again.');
+            return;
+          }
+
+          // Store token in localStorage
+          localStorage.setItem('businessToken', data.token);
+          localStorage.setItem('businessId', data.business.id);
+          localStorage.setItem('businessName', data.business.businessName);
+
+          alert("Registration completed successfully!");
+          // Redirect to login page
+          navigate("/business-login");
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        alert('Registration failed. Please check your connection and try again.');
+      }
     }
   };
 

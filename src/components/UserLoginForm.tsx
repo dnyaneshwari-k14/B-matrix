@@ -58,13 +58,32 @@ const UserLoginForm = () => {
     setIsLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await fetch('http://localhost:5555/api/users/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
 
-      console.log("User login attempted with:", formData);
+      const data = await response.json();
 
-      navigate("/user-dashboard");
+      if (!response.ok) {
+        setLoginError(data.message || 'Login failed. Please try again.');
+        return;
+      }
+
+      // Store token in localStorage
+      localStorage.setItem('userToken', data.token);
+      localStorage.setItem('userId', data.user.id);
+      localStorage.setItem('userName', `${data.user.firstName} ${data.user.lastName}`);
+
+      console.log('User login successful:', data.user);
+
+      navigate('/user-dashboard');
     } catch (error) {
-      setLoginError("Login failed. Please try again.");
+      setLoginError('Login failed. Please check your connection and try again.');
+      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
     }

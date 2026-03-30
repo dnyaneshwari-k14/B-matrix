@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Menu, X, Search, LayoutGrid, ChevronDown, User, Building2 } from "lucide-react";
@@ -10,27 +10,55 @@ const Navbar = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [businessMenuOpen, setBusinessMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const navigate = useNavigate();
 
-  // Mock business data
-  const businesses = [
-    { id: 1, name: "Tech Solutions Inc", category: "Technology" },
-    { id: 2, name: "Health Care Plus", category: "Healthcare" },
-    { id: 3, name: "Retail Hub", category: "Retail" },
-    { id: 4, name: "Finance Pro", category: "Finance" },
-    { id: 5, name: "Real Estate Kings", category: "Real Estate" },
-    { id: 6, name: "Manufacturing Co", category: "Manufacturing" },
-    { id: 7, name: "Education Academy", category: "Education" },
-    { id: 8, name: "Hotel & Spa", category: "Hospitality" },
-  ];
+  // Fetch popular businesses on mount
+  const [popularBusinesses, setPopularBusinesses] = useState<any[]>([]);
 
-  const searchResults = searchQuery.trim()
-    ? businesses.filter(
-        (business) =>
-          business.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          business.category.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : [];
+  useEffect(() => {
+    const fetchPopularBusinesses = async () => {
+      try {
+        const response = await fetch('http://localhost:5555/api/search/popular');
+        const data = await response.json();
+        setPopularBusinesses(data);
+      } catch (error) {
+        console.error('Error fetching popular businesses:', error);
+        // Fallback to mock data if API fails
+        setPopularBusinesses([
+          { _id: '1', businessName: "Tech Solutions Inc", category: "Technology" },
+          { _id: '2', businessName: "Health Care Plus", category: "Healthcare" },
+          { _id: '3', businessName: "Retail Hub", category: "Retail" },
+          { _id: '4', businessName: "Finance Pro", category: "Finance" },
+        ]);
+      }
+    };
+
+    fetchPopularBusinesses();
+  }, []);
+
+  // Search businesses
+  const handleSearch = async (query: string) => {
+    setSearchQuery(query);
+
+    if (query.trim() === '') {
+      setSearchResults([]);
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const response = await fetch(`http://localhost:5555/api/search?query=${encodeURIComponent(query)}`);
+      const data = await response.json();
+      setSearchResults(data);
+    } catch (error) {
+      console.error('Error searching businesses:', error);
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   const navLinks = [
     { label: "Home", href: "/#hero" },
@@ -42,10 +70,10 @@ const Navbar = () => {
     { label: "Contact", href: "/#footer" },
   ];
 
-  const handleSelectBusiness = (businessName: string) => {
+  const handleSelectBusiness = (businessId: string, businessName: string) => {
     setSearchQuery("");
     setSearchOpen(false);
-    console.log("Selected business:", businessName);
+    navigate(`/business/${businessId}`, { state: { businessName } });
   };
 
   const handleNavClick = (href: string) => {
@@ -111,21 +139,27 @@ const Navbar = () => {
                     type="text"
                     placeholder="Search businesses..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => handleSearch(e.target.value)}
                     autoFocus
                     className="mb-2"
                   />
 
-                  {searchResults.length > 0 ? (
+                  {isSearching && (
+                    <div className="py-6 text-center text-sm text-muted-foreground">
+                      Searching...
+                    </div>
+                  )}
+
+                  {!isSearching && searchResults.length > 0 ? (
                     <ul className="space-y-1 max-h-48 overflow-y-auto">
                       {searchResults.map((business) => (
                         <li
-                          key={business.id}
-                          onClick={() => handleSelectBusiness(business.name)}
+                          key={business._id}
+                          onClick={() => handleSelectBusiness(business._id, business.businessName)}
                           className="px-3 py-2 hover:bg-muted cursor-pointer rounded transition-colors text-sm"
                         >
                           <p className="font-medium text-foreground">
-                            {business.name}
+                            {business.businessName}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {business.category}
@@ -133,7 +167,7 @@ const Navbar = () => {
                         </li>
                       ))}
                     </ul>
-                  ) : searchQuery.trim() ? (
+                  ) : !isSearching && searchQuery.trim() ? (
                     <div className="py-6 text-center text-sm text-muted-foreground">
                       No results found
                     </div>
@@ -141,13 +175,13 @@ const Navbar = () => {
                     <div className="py-2 text-xs text-muted-foreground">
                       <p className="mb-2 font-medium">Popular:</p>
                       <ul className="space-y-1">
-                        {businesses.slice(0, 4).map((business) => (
+                        {popularBusinesses.slice(0, 4).map((business) => (
                           <li
-                            key={business.id}
-                            onClick={() => handleSelectBusiness(business.name)}
+                            key={business._id}
+                            onClick={() => handleSelectBusiness(business._id, business.businessName)}
                             className="px-2 py-1 hover:text-foreground cursor-pointer"
                           >
-                            {business.name}
+                            {business.businessName || business.name}
                           </li>
                         ))}
                       </ul>

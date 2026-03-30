@@ -117,7 +117,7 @@ const BusinessRequirements = () => {
 
       setTimeout(() => {
         navigate("/dashboard");
-      }, 3000);
+      }, 5555);
     } catch (error) {
       setSubmitStatus("error");
     } finally {

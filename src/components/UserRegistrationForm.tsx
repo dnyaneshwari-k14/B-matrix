@@ -10,7 +10,8 @@ import { useNavigate, Link } from "react-router-dom";
 const UserRegistrationForm = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -35,10 +36,16 @@ const UserRegistrationForm = () => {
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.name.trim()) {
-      newErrors.name = "Full name is required";
-    } else if (formData.name.trim().length < 2) {
-      newErrors.name = "Name must be at least 2 characters";
+    if (!formData.firstName.trim()) {
+      newErrors.firstName = "First name is required";
+    } else if (formData.firstName.trim().length < 2) {
+      newErrors.firstName = "Name must be at least 2 characters";
+    }
+
+    if (!formData.lastName.trim()) {
+      newErrors.lastName = "Last name is required";
+    } else if (formData.lastName.trim().length < 2) {
+      newErrors.lastName = "Name must be at least 2 characters";
     }
 
     if (!formData.email.trim()) {
@@ -73,13 +80,37 @@ const UserRegistrationForm = () => {
     setIsLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const response = await fetch('http://localhost:5555/api/users/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
 
-      console.log("User registration attempted with:", formData);
+      const data = await response.json();
+
+      if (!response.ok) {
+        setRegistrationError(data.message || 'Registration failed. Please try again.');
+        return;
+      }
+
+      // Store token in localStorage
+      localStorage.setItem('userToken', data.token);
+      localStorage.setItem('userId', data.user.id);
+      localStorage.setItem('userName', `${data.user.firstName} ${data.user.lastName}`);
+
+      console.log('User registration successful:', data.user);
 
       navigate("/user-dashboard");
     } catch (error) {
-      setRegistrationError("Registration failed. Please try again.");
+      setRegistrationError('Registration failed. Please check your connection and try again.');
+      console.error('Registration error:', error);
     } finally {
       setIsLoading(false);
     }
@@ -106,21 +137,40 @@ const UserRegistrationForm = () => {
             )}
 
             <div className="space-y-1">
-              <Label htmlFor="name" className="text-sm font-medium">Name</Label>
+              <Label htmlFor="firstName" className="text-sm font-medium">First Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input
-                  id="name"
+                  id="firstName"
                   type="text"
-                  placeholder="John Doe"
-                  value={formData.name}
-                  onChange={(e) => handleInputChange(e, "name")}
-                  className={`pl-10 h-8 ${errors.name ? "border-red-500" : ""}`}
+                  placeholder="John"
+                  value={formData.firstName}
+                  onChange={(e) => handleInputChange(e, "firstName")}
+                  className={`pl-10 h-8 ${errors.firstName ? "border-red-500" : ""}`}
                   disabled={isLoading}
                 />
               </div>
-              {errors.name && (
-                <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+              {errors.firstName && (
+                <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="lastName" className="text-sm font-medium">Last Name</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Input
+                  id="lastName"
+                  type="text"
+                  placeholder="Doe"
+                  value={formData.lastName}
+                  onChange={(e) => handleInputChange(e, "lastName")}
+                  className={`pl-10 h-8 ${errors.lastName ? "border-red-500" : ""}`}
+                  disabled={isLoading}
+                />
+              </div>
+              {errors.lastName && (
+                <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>
               )}
             </div>
 

@@ -1,0 +1,96 @@
+# Project Log - B-Matrix Business Directory
+# Daily Work Tracking Template
+
+## [DATE: YYYY-MM-DD]
+
+### Task Assigned:
+- [ ] Task 1 description
+- [ ] Task 2 description
+- [ ] Task 3 description
+
+### Task Completed:
+- [x] Task 1 description - Completed at HH:MM
+- [x] Task 2 description - Completed at HH:MM
+
+### Pending Task:
+- [ ] Task 3 description - In progress/Blocked by...
+- [ ] Task 4 description - Waiting for...
+
+### Notes:
+- Any additional observations, issues, or important information
+- Technical decisions made
+- Future considerations
+
+---
+
+## [DATE: 2026-03-25]
+
+### Task Assigned:
+- Fix sign and search buttons on frontend
+- Create database for user authentication and business search
+- Set up backend API endpoints for login/registration
+- Connect frontend forms to backend APIs
+
+### Task Completed:
+- [x] Created User and Business database models (User.js, Business.js) - 2026-03-25 08:00
+- [x] Created authentication API routes (users.js, businesses.js) - 2026-03-25 08:15
+- [x] Created search API routes (search.js) - 2026-03-25 08:30
+- [x] Updated backend server.js to include all routes - 2026-03-25 08:45
+- [x] Connected UserLoginForm.tsx to backend API - 2026-03-25 09:00
+- [x] Connected BusinessLoginForm.tsx to backend API - 2026-03-25 09:15
+- [x] Connected UserRegistrationForm.tsx to backend API - 2026-03-25 09:30
+- [x] Connected BusinessRegistrationForm.tsx to backend API - 2026-03-25 09:45
+- [x] Updated Navbar.tsx search functionality to use backend API - 2026-03-25 10:00
+- [x] Installed backend dependencies (bcryptjs, jsonwebtoken) - 2026-03-25 10:15
+- [x] Resolved port conflicts and started backend server - 2026-03-25 10:30
+- [x] Changed backend port from 5500 to 3000 to avoid conflicts - 2026-03-25 10:45
+- [x] Updated all frontend API calls to use port 3000 - 2026-03-25 11:00
+- [x] Changed all ports to 8080 for consistency - 2026-03-25 11:15
+- [x] Created modular app.js with proper MongoDB connection - 2026-03-25 11:30
+- [x] Updated server.js to import from app.js - 2026-03-25 11:45
+- [x] Changed all ports to 1010 as final configuration - 2026-03-25 12:00
+
+### Pending Task:
+- [ ] Test all login/registration functionality end-to-end
+- [ ] Test search functionality with real data
+- [ ] Add error handling for network failures
+- [ ] Implement user session management
+- [ ] Add business profile pages
+- [ ] Create admin panel functionality
+
+### Notes:
+- Backend now uses MongoDB Atlas with proper connection string from .env
+- Password hashing implemented with bcryptjs
+- JWT tokens for authentication
+- All API endpoints follow REST conventions
+- Frontend forms now connect to real backend instead of mock data
+- Port conflicts resolved by changing from 5500 → 3000 → 8080 → 1010
+- Modular architecture with app.js exported for testing
+- Search functionality includes both business name and category matching
+- Popular businesses endpoint added for homepage display
+
+---
+
+## Template for Future Days
+
+## [DATE: YYYY-MM-DD]
+
+### Task Assigned:
+- [ ] Task 1 description
+- [ ] Task 2 description
+- [ ] Task 3 description
+
+### Task Completed:
+- [x] Task 1 description - Completed at HH:MM
+- [x] Task 2 description - Completed at HH:MM
+
+### Pending Task:
+- [ ] Task 3 description - In progress/Blocked by...
+- [ ] Task 4 description - Waiting for...
+
+### Notes:
+- Any additional observations, issues, or important information
+- Technical decisions made
+- Future considerations
+
+---
